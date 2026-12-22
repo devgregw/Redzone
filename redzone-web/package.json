@@ -10,7 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.1",
     "firebase-admin": "^14.5.0",
     "mapkit-react": "^1.16.1",
     "next": "16.5.3",
@@ -41,9 +41,10 @@
     "@types/react-dom": "19.3.0"
   },
   "allowScripts": {
-    "@firebase/util@1.15.3": true,
     "@parcel/watcher@2.6.0": true,
     "protobufjs@7.6.6": true,
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "@firebase/util@1.15.4": true,
+    "fsevents@2.3.3": true
   }
 }
