@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "334997020454",
+    "firebase_url": "https://redzone-6a505-default-rtdb.firebaseio.com",
+    "project_id": "redzone-6a505",
+    "storage_bucket": "redzone-6a505.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:334997020454:android:9d1bc844747ae43214abe7",
+        "android_client_info": {
+          "package_name": "dev.gregwhatley.redzone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa-eMt5z54RZSmkb2IMKG_TesrwTfxAJo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
