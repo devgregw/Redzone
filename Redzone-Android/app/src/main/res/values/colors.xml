@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="apple_blue">#0088FF</color>
+    <color name="apple_yellow">#FFCC00</color>
+    <color name="foreground">@android:color/black</color>
+    <color name="background">@android:color/white</color>
+</resources>

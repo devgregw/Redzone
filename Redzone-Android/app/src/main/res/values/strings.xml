@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Redzone</string>
+    <string name="title_activity_favorites_manager">FavoritesManagerActivity</string>
+</resources>
