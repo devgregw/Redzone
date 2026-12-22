@@ -89,6 +89,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FC2583A42E80DF970087B661"
             BuildableName = "RedzoneWatch.app"
+            BlueprintName = "RedzoneWatch"
             ReferencedContainer = "container:Redzone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -111,6 +112,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FC2583A42E80DF970087B661"
             BuildableName = "RedzoneWatch.app"
+            BlueprintName = "RedzoneWatch"
             ReferencedContainer = "container:Redzone.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
