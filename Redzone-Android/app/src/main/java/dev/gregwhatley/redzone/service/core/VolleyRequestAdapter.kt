@@ -13,7 +13,7 @@ import java.net.URL
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class VolleyRequestAdapter(val context: Context): RequestAdaptable {
+class VolleyRequestAdapter(context: Context): RequestAdaptable {
     private val queue = Volley.newRequestQueue(context)
 
     private suspend fun getAppCheckToken(): AppCheckToken = suspendCancellableCoroutine { continuation ->

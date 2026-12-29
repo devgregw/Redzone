@@ -48,8 +48,8 @@ sealed class FetchResult<T> {
 
     companion object {
         fun <T> success(value: T): FetchResult<T> = Success(value)
-        fun <T> failure(cause: Throwable): FetchResult<T> = Failure<T>(cause)
-        fun <T> loading(): FetchResult<T> = Loading<T>()
+        fun <T> failure(cause: Throwable): FetchResult<T> = Failure(cause)
+        fun <T> loading(): FetchResult<T> = Loading()
         fun <T> from(result: Result<T>) = result.fold(
             onSuccess = { success(it) },
             onFailure = { failure(it) }

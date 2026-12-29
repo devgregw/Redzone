@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -52,11 +51,11 @@ import dev.gregwhatley.redzone.ui.theme.RedzoneTheme
 import dev.gregwhatley.redzone.ui.viewmodel.OutlookViewModel
 import kotlinx.coroutines.launch
 
-val LocalLocationPermission = compositionLocalOf<Boolean> {
+val LocalLocationPermission = compositionLocalOf {
     false
 }
 
-@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Firebase.initialize(context = this)
