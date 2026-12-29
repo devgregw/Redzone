@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
@@ -26,14 +27,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun OutlookMap(
     innerPadding: PaddingValues,
-    cameraPositionState: CameraPositionState,
-    outlookViewModel: OutlookViewModel = viewModel(),
-    locationService: LocationService = viewModel()
+    cameraPositionState: CameraPositionState
 ) {
-    val preferences = RedzonePreferences.current
-    val currentLocation by locationService.location
-    val mapStyle by preferences.mapStyle
-    val outlookData by outlookViewModel.response
+    val outlookViewModel: OutlookViewModel = viewModel()
+    val locationService: LocationService = viewModel()
+    val preferences: RedzonePreferences = viewModel()
+    val currentLocation by locationService.location.collectAsStateWithLifecycle()
+    val mapStyle by preferences.mapStyle.collectAsStateWithLifecycle()
+    val outlookData by outlookViewModel.response.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     GoogleMap(

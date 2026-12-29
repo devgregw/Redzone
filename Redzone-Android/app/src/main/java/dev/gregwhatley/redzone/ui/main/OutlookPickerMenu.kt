@@ -7,6 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.gregwhatley.redzone.service.outlook.OutlookType
 import dev.gregwhatley.redzone.service.preferences.RedzonePreferences
 import dev.gregwhatley.redzone.ui.core.Checked
@@ -26,8 +28,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun OutlookPickerMenu() {
-    val prefs = RedzonePreferences.current
-    val outlook by prefs.outlook
+    val prefs: RedzonePreferences = viewModel()
+    val outlook by prefs.outlook.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     
     NestedDropdownMenuItem(

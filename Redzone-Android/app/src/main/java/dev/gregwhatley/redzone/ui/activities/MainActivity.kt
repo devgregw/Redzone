@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -67,16 +68,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RedzoneTheme {
+                val prefs: RedzonePreferences = viewModel()
                 val scope = rememberCoroutineScope()
                 val locationPermission = rememberLocationPermission()
                 val scaffoldState = rememberBottomSheetScaffoldState()
                 val bottomInset =
                     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                val outlook by RedzonePreferences.current.outlook
+                val outlook by prefs.outlook.collectAsStateWithLifecycle()
                 val vm = viewModel<OutlookViewModel>()
-                val response by vm.response
+                val response by vm.response.collectAsStateWithLifecycle()
 
-                val mNullableOutlook by RedzonePreferences.current.nullableOutlook
+                val mNullableOutlook by prefs.nullableOutlook.collectAsStateWithLifecycle()
                 val nullableOutlook = mNullableOutlook
                 if (nullableOutlook != null) {
                     LaunchedEffect(nullableOutlook) {
@@ -144,7 +146,7 @@ class MainActivity : ComponentActivity() {
             position = CameraPosition.fromLatLngZoom(continentalUS, 2f)
         }
 
-        val currentLocation by locationService.location
+        val currentLocation by locationService.location.collectAsStateWithLifecycle()
         LaunchedEffect(currentLocation.isLoading) {
             currentLocation.onSuccess {
                 cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(

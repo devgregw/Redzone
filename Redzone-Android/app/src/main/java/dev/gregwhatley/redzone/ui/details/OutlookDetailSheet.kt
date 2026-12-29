@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.gregwhatley.redzone.service.location.LocationService
 import dev.gregwhatley.redzone.service.outlook.OutlookResponse
@@ -38,10 +39,11 @@ fun OutlookDetailSheet(scaffoldState: BottomSheetScaffoldState, bottomInset: Dp)
     val scope = rememberCoroutineScope()
     val outlookViewModel: OutlookViewModel = viewModel()
     val locationService: LocationService = viewModel()
+    val prefs: RedzonePreferences = viewModel()
     val locationPermission = LocalLocationPermission.current
-    val response by outlookViewModel.response
-    val location by locationService.location
-    val outlookType by RedzonePreferences.current.outlook
+    val response by outlookViewModel.response.collectAsStateWithLifecycle()
+    val location by locationService.location.collectAsStateWithLifecycle()
+    val outlookType by prefs.outlook.collectAsStateWithLifecycle()
 
     val configuration: RiskHeaderConfiguration by remember {
         derivedStateOf {

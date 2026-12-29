@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.gregwhatley.redzone.service.preferences.RedzonePreferences
 import dev.gregwhatley.redzone.ui.core.LocalElevation
 import dev.gregwhatley.redzone.ui.icons.menu
@@ -26,7 +28,8 @@ fun MainMenu() {
     Box {
         var rootDropdownExpanded by remember { mutableStateOf(false) }
         val elevation = LocalElevation.current
-        val outlook by RedzonePreferences.current.outlook
+        val prefs: RedzonePreferences = viewModel()
+        val outlook by prefs.outlook.collectAsStateWithLifecycle()
 
         LaunchedEffect(outlook) {
             rootDropdownExpanded = false

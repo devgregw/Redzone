@@ -3,6 +3,8 @@ package dev.gregwhatley.redzone.ui.main
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.maps.android.compose.MapType
 import dev.gregwhatley.redzone.service.preferences.RedzonePreferences
 import dev.gregwhatley.redzone.ui.core.ConnectedButtonGroup
@@ -11,8 +13,8 @@ import dev.gregwhatley.redzone.ui.icons.public
 
 @Composable
 fun MapStylePicker() {
-    val prefs = RedzonePreferences.current
-    val mapStyle by prefs.mapStyle
+    val prefs: RedzonePreferences = viewModel()
+    val mapStyle by prefs.mapStyle.collectAsStateWithLifecycle()
 
     ConnectedButtonGroup("Map Style") {
         toggleButton(

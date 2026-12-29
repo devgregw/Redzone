@@ -26,6 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.gregwhatley.redzone.service.preferences.RedzonePreferences
 import dev.gregwhatley.redzone.ui.icons.arrow_back
 import dev.gregwhatley.redzone.ui.icons.drag_handle
@@ -55,8 +57,8 @@ class FavoritesManagerActivity : ComponentActivity() {
                         )
                     }
                 ) { innerPadding ->
-                    val prefs = RedzonePreferences.current
-                    val favorites by prefs.favorites
+                    val prefs: RedzonePreferences = viewModel()
+                    val favorites by prefs.favorites.collectAsStateWithLifecycle()
                     val scope = rememberCoroutineScope()
 
                     LaunchedEffect(favorites) {

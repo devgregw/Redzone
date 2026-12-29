@@ -1,14 +1,16 @@
 package dev.gregwhatley.redzone.ui.viewmodel
 
 import android.app.Application
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import dev.gregwhatley.redzone.service.core.VolleyRequestAdapter
 import dev.gregwhatley.redzone.service.outlook.OutlookResponse
 import dev.gregwhatley.redzone.service.outlook.OutlookService
 import dev.gregwhatley.redzone.service.outlook.OutlookType
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.stateIn
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -19,9 +21,11 @@ class OutlookViewModel(application: Application): AndroidViewModel(application) 
     private val mResponse: MutableStateFlow<FetchResult<OutlookResponse>> = MutableStateFlow(FetchResult.loading())
     private val service = OutlookService(adapter)
 
-    val response
-        @Composable
-        get() = mResponse.collectAsState()
+    val response = mResponse.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds),
+        initialValue = FetchResult.loading()
+    )
 
     suspend fun fetchOutlook(outlook: OutlookType) {
         mResponse.value = FetchResult.loading()
