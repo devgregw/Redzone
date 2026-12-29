@@ -1,13 +1,72 @@
 package dev.gregwhatley.redzone.service.location
 
+import android.Manifest
+import android.app.Application
+import android.location.Location
+import android.util.Log
+import androidx.annotation.RequiresPermission
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.AndroidViewModel
+import com.google.android.gms.location.LocationListener
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.LocationSource
+import dev.gregwhatley.redzone.ui.viewmodel.FetchResult
+import kotlinx.coroutines.flow.MutableStateFlow
 
-class LocationService: LocationSource {
+class LocationService(app: Application): AndroidViewModel(app), LocationSource {
+    private val mLocation: MutableStateFlow<FetchResult<Location>> = MutableStateFlow(FetchResult.loading())
+    private val client = LocationServices.getFusedLocationProviderClient(app)
+
+    val location
+        @Composable
+        get() = mLocation.collectAsState()
+
+    private class InternalLocationCallback(private val handler: (Location) -> Unit): LocationListener {
+        override fun onLocationChanged(p0: Location) {
+            handler(p0)
+        }
+    }
+
+    init {
+        Log.i("LocationService", "Init")
+    }
+
+    private var mCallback: InternalLocationCallback? = null
+
+    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun activate(p0: LocationSource.OnLocationChangedListener) {
-        TODO("Not yet implemented")
+        Log.i("LocationService", "Activated")
+        client.locationAvailability
+            .addOnSuccessListener { availability ->
+                Log.i("LocationService", "Availability: ${availability.isLocationAvailable}")
+                if (availability.isLocationAvailable) {
+                    val callback = InternalLocationCallback {
+                        Log.i("LocationService", "Update: ${it.latitude}, ${it.longitude}")
+                        p0.onLocationChanged(it)
+                        mLocation.value = FetchResult.success(it)
+                    }
+                    mCallback = callback
+                    client.requestLocationUpdates(
+                        LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 1000L).setMaxUpdateAgeMillis(Long.MAX_VALUE).build(),
+                        callback,
+                        null
+                    )
+                }
+            }
+            .addOnFailureListener { error ->
+                Log.e("LocationService", "Availability failure: $error")
+                mLocation.value = FetchResult.failure(error)
+            }
     }
 
     override fun deactivate() {
-        TODO("Not yet implemented")
+        Log.i("LocationService", "Deactivated")
+        mCallback?.let {
+            client.removeLocationUpdates(it)
+        }
+        mCallback = null
     }
 }

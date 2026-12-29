@@ -41,6 +41,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -48,6 +49,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.play.services.location)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.reorderable)
     implementation(libs.datastore.preferences)
@@ -56,6 +58,7 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.maps.compose)
     implementation(libs.elcolto.geokjson)
+    implementation(libs.elcolto.geokjson.turf)
     implementation(libs.android.volley)
     implementation(platform(libs.firebase.bom))
     implementation(platform(libs.androidx.compose.bom))

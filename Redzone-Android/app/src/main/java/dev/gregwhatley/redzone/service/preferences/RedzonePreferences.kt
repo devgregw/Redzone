@@ -11,9 +11,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.google.maps.android.compose.MapType
 import dev.gregwhatley.redzone.service.outlook.OutlookType
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 
-class RedzonePreferences(private val context: Context) {
+data class RedzonePreferences(private val context: Context) {
     companion object {
         val current: RedzonePreferences
             @Composable
@@ -25,20 +25,23 @@ class RedzonePreferences(private val context: Context) {
         private val MAP_STYLE_KEY = intPreferencesKey("map_style")
     }
 
-    private val outlookFlow: Flow<OutlookType> = context.dataStore.data.map { prefs -> prefs[OUTLOOK_KEY]?.let { OutlookType.fromPath(it) } ?: OutlookType.default }
+    private val outlookFlow: Flow<OutlookType> = context.dataStore.data.mapNotNull { prefs -> prefs[OUTLOOK_KEY]?.let { OutlookType.fromPath(it) } }
+    val nullableOutlook
+        @Composable
+        get() = outlookFlow.collectAsState(null)
     val outlook
         @Composable
         get() = outlookFlow.collectAsState(OutlookType.default)
 
-    private val favoritesFlow: Flow<List<OutlookType>> = context.dataStore.data.map { prefs ->
-        prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) } ?: emptyList()
+    private val favoritesFlow: Flow<List<OutlookType>> = context.dataStore.data.mapNotNull { prefs ->
+        prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) }
     }
     val favorites
         @Composable
         get() = favoritesFlow.collectAsState(emptyList())
 
-    private val mapStyleFlow: Flow<MapType> = context.dataStore.data.map { prefs ->
-        prefs[MAP_STYLE_KEY]?.let { MapType.entries[it] } ?: MapType.NORMAL
+    private val mapStyleFlow: Flow<MapType> = context.dataStore.data.mapNotNull { prefs ->
+        prefs[MAP_STYLE_KEY]?.let { MapType.entries[it] }
     }
     val mapStyle
         @Composable

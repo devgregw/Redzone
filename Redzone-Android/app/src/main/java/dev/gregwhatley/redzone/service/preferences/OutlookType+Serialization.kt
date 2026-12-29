@@ -15,7 +15,7 @@ fun OutlookType.Companion.fromPath(path: String): OutlookType? {
             "cat" -> OutlookType.Convective.Categorical(day)
             "wind" -> OutlookType.Convective.Wind(day)
             "hail" -> OutlookType.Convective.Hail(day)
-            "tornado" -> OutlookType.Convective.Tornado(day)
+            "torn" -> OutlookType.Convective.Tornado(day)
             "prob" -> OutlookType.Convective.Probabilistic(day)
             else -> {
                 Log.e("Preferences", "'$path' did not match a valid outlook type.")
