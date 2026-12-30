@@ -1,63 +1,73 @@
 package dev.gregwhatley.redzone.service.preferences
 
-import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.platform.LocalContext
+import android.app.Application
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.application
+import androidx.lifecycle.viewModelScope
 import com.google.maps.android.compose.MapType
 import dev.gregwhatley.redzone.service.outlook.OutlookType
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlin.time.Duration.Companion.seconds
 
-class RedzonePreferences(private val context: Context) {
+class RedzonePreferences(application: Application): AndroidViewModel(application) {
     companion object {
-        val current: RedzonePreferences
-            @Composable
-            get() = RedzonePreferences(LocalContext.current)
-
-        private val Context.dataStore by preferencesDataStore("Redzone")
+        private val Application.dataStore by preferencesDataStore("Redzone")
         private val OUTLOOK_KEY = stringPreferencesKey("outlook")
         private val FAVORITES_KEY = stringPreferencesKey("favorites")
         private val MAP_STYLE_KEY = intPreferencesKey("map_style")
     }
 
-    private val outlookFlow: Flow<OutlookType> = context.dataStore.data.map { prefs -> prefs[OUTLOOK_KEY]?.let { OutlookType.fromPath(it) } ?: OutlookType.default }
-    val outlook
-        @Composable
-        get() = outlookFlow.collectAsState(OutlookType.default)
+    private val outlookFlow = application.dataStore.data.mapNotNull { prefs -> prefs[OUTLOOK_KEY]?.let { OutlookType.fromPath(it) } }
+    val nullableOutlook = outlookFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds),
+        initialValue = null
+    )
+    val outlook = outlookFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds),
+        initialValue = OutlookType.default
+    )
 
-    private val favoritesFlow: Flow<List<OutlookType>> = context.dataStore.data.map { prefs ->
-        prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) } ?: emptyList()
+    private val favoritesFlow = application.dataStore.data.mapNotNull { prefs ->
+        prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) }
     }
-    val favorites
-        @Composable
-        get() = favoritesFlow.collectAsState(emptyList())
+    val favorites = favoritesFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds),
+        initialValue = emptyList()
+    )
 
-    private val mapStyleFlow: Flow<MapType> = context.dataStore.data.map { prefs ->
-        prefs[MAP_STYLE_KEY]?.let { MapType.entries[it] } ?: MapType.NORMAL
+    private val mapStyleFlow = application.dataStore.data.mapNotNull { prefs ->
+        prefs[MAP_STYLE_KEY]?.let { MapType.entries[it] }
     }
-    val mapStyle
-        @Composable
-        get() = mapStyleFlow.collectAsState(MapType.NORMAL)
+    val mapStyle = mapStyleFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5.seconds),
+        initialValue = MapType.NORMAL
+    )
 
     suspend fun setOutlook(newValue: OutlookType) {
-        context.dataStore.edit { prefs ->
+        application.dataStore.edit { prefs ->
             prefs[OUTLOOK_KEY] = newValue.path
         }
     }
 
     suspend fun setFavorites(newValue: List<OutlookType>) {
-        context.dataStore.edit { prefs ->
+        application.dataStore.edit { prefs ->
             prefs[FAVORITES_KEY] = newValue.joinToString(",") { it.path }
         }
     }
 
     suspend fun addFavorite(newItem: OutlookType) {
-        context.dataStore.edit { prefs ->
+        application.dataStore.edit { prefs ->
             val copy = (prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) } ?: emptyList()).toMutableList()
             copy.add(newItem)
             prefs[FAVORITES_KEY] = copy.joinToString(",") { it.path }
@@ -65,7 +75,7 @@ class RedzonePreferences(private val context: Context) {
     }
 
     suspend fun removeFavorite(item: OutlookType) {
-        context.dataStore.edit { prefs ->
+        application.dataStore.edit { prefs ->
             val copy = (prefs[FAVORITES_KEY]?.split(",")?.mapNotNull { OutlookType.fromPath(it) } ?: emptyList()).toMutableList()
             copy.remove(item)
             prefs[FAVORITES_KEY] = copy.joinToString(",") { it.path }
@@ -73,7 +83,7 @@ class RedzonePreferences(private val context: Context) {
     }
 
     suspend fun setMapStyle(newValue: MapType) {
-        context.dataStore.edit { prefs ->
+        application.dataStore.edit { prefs ->
             prefs[MAP_STYLE_KEY] = newValue.value
         }
     }
