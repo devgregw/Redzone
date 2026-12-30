@@ -81,7 +81,7 @@ sealed class RiskHeaderConfiguration private constructor(open val label: String,
         }
     )
 
-    data class ConvectiveForecast(private val color: Color, override val label: String, private val cigLevel: Int? = null): RiskHeaderConfiguration(
+    data class ConvectiveForecast(val color: Color, override val label: String, val cigLevel: Int? = null): RiskHeaderConfiguration(
         label = label,
         leadingIcon = {
             Icon(radio_button_checked, contentDescription = null, tint = color)
@@ -96,7 +96,7 @@ sealed class RiskHeaderConfiguration private constructor(open val label: String,
         }
     )
     
-    data class FireForecast(private val windColor: Color?, private val dryTsColor: Color?, override val label: String): RiskHeaderConfiguration(
+    data class FireForecast(val windColor: Color?, val dryTsColor: Color?, override val label: String): RiskHeaderConfiguration(
         label = label,
         leadingIcon = {
             windColor?.let { Icon(radio_button_checked, contentDescription = null, tint = it) }
@@ -106,6 +106,15 @@ sealed class RiskHeaderConfiguration private constructor(open val label: String,
             LocationIcon()
         }
     )
+
+    override fun hashCode(): Int = when (this) {
+        is Loading, is LocationServicesDisabled, is NoRiskForecast, is Error -> label.hashCode()
+        is ConvectiveForecast -> arrayOf(color.hashCode(), label.hashCode(), cigLevel.hashCode()).contentHashCode()
+        is FireForecast -> arrayOf(windColor.hashCode(), dryTsColor.hashCode(), label.hashCode()).contentHashCode()
+    }
+
+    override fun equals(other: Any?): Boolean =
+        (other as? RiskHeaderConfiguration)?.let { other -> other.hashCode() == this.hashCode() } ?: false
 }
 
 @Composable
