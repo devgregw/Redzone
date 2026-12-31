@@ -61,4 +61,13 @@ runs:
         -disableAutomaticPackageResolution \
         -clonedSourcePackagesDirPath "${{ runner.temp }}/clonedSourcePackages" \
         2>&1 | xcbeautify --renderer github-actions
+   - name: "Upload test results"
+     if: failure() && inputs.action == 'test' 
+     uses: actions/upload-artifact@v7
+     with:
+       name: xcresult-${{ github.sha }}
+       path: /Users/runner/work/_temp/DerivedData/Logs/Test/*.xcresult
+       retention-days: 1
+       overwrite: true
+       archive: true
 
