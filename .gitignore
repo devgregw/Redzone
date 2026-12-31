@@ -152,4 +152,6 @@ DerivedData/
 db.sqlite
 .swiftpm
 .env
-
+ProvisioningProfiles/
+*.mobileprovision
+*.p12

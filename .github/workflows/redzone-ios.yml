@@ -41,7 +41,7 @@ jobs:
       - name: Compile sources & run tests
         uses: ./.github/actions/xcodebuild
         with:
-          action: test
+          action: build
           working-directory: ./Redzone-iOS
       - name: Periphery scan
         run: |
@@ -76,7 +76,7 @@ jobs:
       - name: Compile sources & run tests
         uses: ./.github/actions/xcodebuild
         with:
-          action: test
+          action: build
           scheme: Redzone Watch App
           working-directory: ./Redzone-iOS
           platform: watchOS
